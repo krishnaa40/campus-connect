@@ -1,0 +1,6 @@
+requireAuth();
+document.getElementById("topbar").innerHTML=topbar("Projects");document.getElementById("sidebar").innerHTML=shellNav("projects");loadNotificationDot();
+function projectMessage(text,type){const b=document.getElementById("projectMessage");b.textContent=text;b.className=`message ${type}`}
+async function loadProjects(){try{const items=await api("/api/projects");document.getElementById("projectList").innerHTML=items.map(p=>`<article class="card list-item"><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.description)}</p><p class="muted">By ${escapeHtml(p.owner?.name||"Student")}</p>${p.githubUrl?`<a class="text-link" href="${escapeHtml(p.githubUrl)}" target="_blank" rel="noopener">GitHub →</a>`:""} ${p.liveUrl?`<a class="text-link" href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener">Live demo →</a>`:""}</article>`).join("")||'<div class="card" style="padding:16px">No projects yet.</div>'}catch(e){projectMessage(e.message,"error")}}
+document.getElementById("projectForm").addEventListener("submit",async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));try{await api("/api/projects",{method:"POST",body:JSON.stringify(data)});e.currentTarget.reset();projectMessage("Project added.","success");await loadProjects()}catch(e){projectMessage(e.message,"error")}});
+loadProjects();

@@ -1,0 +1,10 @@
+{
+  "name": "campusconnect",
+  "private": true,
+  "scripts": {
+    "start": "cd backend && npm start",
+    "dev": "cd backend && npm run dev",
+    "test": "cd backend && npm test",
+    "install:backend": "cd backend && npm install"
+  }
+}

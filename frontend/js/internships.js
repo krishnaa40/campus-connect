@@ -1,0 +1,6 @@
+requireAuth();
+document.getElementById("topbar").innerHTML=topbar("Internships");document.getElementById("sidebar").innerHTML=shellNav("internships");loadNotificationDot();
+function internshipMessage(text,type){const b=document.getElementById("internshipMessage");b.textContent=text;b.className=`message ${type}`}
+async function loadInternships(){try{const items=await api("/api/internships");document.getElementById("internshipList").innerHTML=items.map(i=>`<article class="card list-item"><h3>${escapeHtml(i.title)} · ${escapeHtml(i.company)}</h3><p>${escapeHtml(i.description)}</p><p class="muted">${escapeHtml(i.location||"Remote")} ${i.deadline?`· Deadline ${new Date(i.deadline).toLocaleDateString()}`:""}</p>${i.applyUrl?`<a class="btn btn-small" href="${escapeHtml(i.applyUrl)}" target="_blank" rel="noopener">Apply</a>`:""}</article>`).join("")||'<div class="card" style="padding:16px">No opportunities posted.</div>'}catch(e){internshipMessage(e.message,"error")}}
+document.getElementById("internshipForm").addEventListener("submit",async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));try{await api("/api/internships",{method:"POST",body:JSON.stringify(data)});e.currentTarget.reset();internshipMessage("Opportunity posted.","success");await loadInternships()}catch(e){internshipMessage(e.message,"error")}});
+loadInternships();

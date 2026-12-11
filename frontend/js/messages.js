@@ -1,0 +1,11 @@
+requireAuth();
+document.getElementById("topbar").innerHTML=topbar("Messages");
+const socket=io({auth:{token}});
+let activeUserId=new URLSearchParams(location.search).get("user");
+async function loadChats(){try{const connections=await api("/api/connections");const accepted=connections.filter(c=>c.status==="accepted");document.getElementById("chatList").innerHTML=accepted.map(c=>{const other=c.requester._id===currentUser.id?c.receiver:c.requester;return`<button class="list-item" style="width:100%;border:0;background:white;text-align:left;cursor:pointer" onclick="openChat('${other._id}','${escapeHtml(other.name)}')"><strong>${escapeHtml(other.name)}</strong><br><small class="muted">${escapeHtml(other.branch)}</small></button>`}).join("")||'<div class="list-item muted">Accept a connection to start chatting.</div>';if(activeUserId){const found=accepted.map(c=>c.requester._id===currentUser.id?c.receiver:c.requester).find(u=>u._id===activeUserId);if(found)openChat(found._id,found.name)}}catch(e){document.getElementById("chatList").innerHTML=`<div class="list-item">${escapeHtml(e.message)}</div>`}}
+async function openChat(userId,name){activeUserId=userId;document.getElementById("chatTitle").textContent=name;history.replaceState(null,"",`/messages.html?user=${userId}`);try{const messages=await api(`/api/messages/${userId}`);renderMessages(messages)}catch(e){document.getElementById("messages").innerHTML=`<p class="muted">${escapeHtml(e.message)}</p>`}}
+function renderMessages(items){document.getElementById("messages").innerHTML=items.map(m=>`<div class="bubble ${m.sender._id===currentUser.id?"mine":""}">${escapeHtml(m.text)}</div>`).join("")||'<p class="muted">No messages yet.</p>';const box=document.getElementById("messages");box.scrollTop=box.scrollHeight}
+document.getElementById("chatForm").addEventListener("submit",e=>{e.preventDefault();if(!activeUserId)return alert("Select a connection first");const input=document.getElementById("chatInput");socket.emit("message:send",{receiverId:activeUserId,text:input.value.trim()});input.value=""});
+socket.on("message:new",m=>{if((m.sender._id===activeUserId)||(m.receiver===activeUserId))openChat(activeUserId,document.getElementById("chatTitle").textContent)});
+socket.on("message:error",e=>alert(e.message));
+loadChats();
